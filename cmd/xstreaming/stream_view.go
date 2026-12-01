@@ -37,31 +37,21 @@ func (a *app) streamView(c *ui.Context) {
 				}
 			})
 		}
+		if a.frame != nil && a.status != "" && a.status != "Streaming video." {
+			ui.Text(c, a.tr(a.status)).FontSize(13)
+		}
+		for _, message := range []string{a.wakeWarning, a.inputWarning, a.micStatus, a.textStatus} {
+			if message != "" {
+				ui.Text(c, a.tr(message)).FontSize(12).TextColor(dashMuted)
+			}
+		}
+		a.performanceMetrics(c)
 		if a.controlsHidden {
-			if a.showPerformance {
-				a.performanceMetrics(c)
-			}
-			for _, warning := range []string{a.wakeWarning, a.micStatus, a.inputWarning} {
-				if warning != "" {
-					ui.Text(c, a.tr(warning)).FontSize(12).TextColor(dashMuted)
-				}
-			}
 			if ui.Button(c.Key("show-stream-controls"), a.tr("Show controls")).Clicked() {
 				a.controlsHidden = false
 			}
 			a.captureKeyboard(c, false)
 			return
-		}
-		if a.frame != nil && a.status != "" && a.status != "Streaming video." {
-			ui.Text(c, a.tr(a.status)).FontSize(12).TextColor(dashMuted)
-		}
-		for _, warning := range []string{a.wakeWarning, a.inputWarning, a.micStatus, a.textStatus} {
-			if warning != "" {
-				ui.Text(c, a.tr(warning)).FontSize(12).TextColor(dashMuted)
-			}
-		}
-		if a.showPerformance {
-			a.performanceMetrics(c)
 		}
 		ui.Row(c).FillWidth().Gap(6).Wrap().Children(func() {
 			label := "Full screen"

@@ -632,7 +632,7 @@ func TestHideControlsInSmallWindow(t *testing.T) {
 func TestHiddenControlsShowConnectionProblems(t *testing.T) {
 	_, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	a := &app{prefs: settings.Defaults(), streamCancel: cancel, controlsHidden: true, status: "Connection interrupted…", wakeWarning: "Wake request failed; continuing stream: unavailable", inputWarning: "Controller input interrupted; retrying…"}
+	a := &app{prefs: settings.Defaults(), streamCancel: cancel, controlsHidden: true, frame: ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 16, 9))), status: "Connection interrupted…", wakeWarning: "Wake request failed; continuing stream: unavailable", inputWarning: "Controller input interrupted; retrying…"}
 	tt := ui.NewTester(a.view, 640, 480)
 	if !tt.HasText(a.status) || !tt.HasText(a.wakeWarning) || !tt.HasText(a.inputWarning) {
 		t.Fatalf("missing stream warnings: %v", tt.Texts())

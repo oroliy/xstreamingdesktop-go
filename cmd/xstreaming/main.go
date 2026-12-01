@@ -513,8 +513,10 @@ func (a *app) legacyView(c *ui.Context) {
 
 func (a *app) performanceMetrics(c *ui.Context) {
 	if a.showPerformance {
-		ui.Text(c, fmt.Sprintf(a.tr("Decoded video: %.1f FPS"), a.decodedFPS))
-		ui.Text(c, fmt.Sprintf(a.tr("Video data: %.2f Mb/s"), a.videoMbps))
+		ui.Row(c).FillWidth().Wrap().Gap(16).AlignItems(ui.Center).Background(dashPanel).Radius(8).Padding(6, 12).Children(func() {
+			ui.Text(c, fmt.Sprintf(a.tr("Decoded video: %.1f FPS"), a.decodedFPS)).FontSize(13)
+			ui.Text(c, fmt.Sprintf(a.tr("Video data: %.2f Mb/s"), a.videoMbps)).FontSize(13)
+		})
 	}
 }
 

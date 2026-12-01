@@ -335,7 +335,7 @@ func TestCloudCatalogPaginationAndSearch(t *testing.T) {
 	for i := range 85 {
 		titles = append(titles, streaming.Title{TitleID: fmt.Sprintf("id-%d", i), Name: fmt.Sprintf("Game %03d", i)})
 	}
-	a := &app{prefs: settings.Defaults(), titles: titles}
+	a := &app{prefs: settings.Defaults(), credentials: auth.NewSession("x"), titles: titles}
 	a.page = "cloud"
 	tt := ui.NewTester(a.view, 1024, 1200)
 	if !tt.HasText("Game 000") || tt.HasText("Game 040") || !tt.HasText("Games 1–40 of 85") {

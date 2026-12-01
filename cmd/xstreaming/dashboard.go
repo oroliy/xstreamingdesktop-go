@@ -79,6 +79,8 @@ func (a *app) dashboard(c *ui.Context) {
 							a.credentials = nil
 							a.consoles = nil
 							a.titles = nil
+							a.filter = ""
+							a.cloudPage = 0
 							a.cloudStatus = ""
 							a.cloudRegions = nil
 							a.wakeWarning = ""
@@ -93,14 +95,15 @@ func (a *app) dashboard(c *ui.Context) {
 		})
 		ui.Row(c).FillWidth().Padding(0, pad, 12, pad).Gap(8).Wrap().Children(func() {
 			for _, tab := range []struct{ id, label string }{{"", "Consoles"}, {"cloud", "Cloud games"}, {"settings", "Settings"}} {
+				button := ui.Button
 				if a.page == tab.id {
-					if ui.PrimaryButton(c.Key("nav-"+tab.id), a.tr(tab.label)).Clicked() {
-						a.page = tab.id
+					button = ui.PrimaryButton
+				}
+				if button(c.Key("nav-"+tab.id), a.tr(tab.label)).Clicked() && a.page != tab.id {
+					if a.controllerTestCancel != nil {
+						a.stopControllerTest()
 					}
-				} else {
-					if ui.Button(c.Key("nav-"+tab.id), a.tr(tab.label)).Clicked() {
-						a.page = tab.id
-					}
+					a.page = tab.id
 				}
 			}
 		})
@@ -145,7 +148,7 @@ func (a *app) dashboard(c *ui.Context) {
 					a.status = "Canceling sign-in…"
 				}
 			}
-			if a.page == "" && !a.busy && a.code == "" && a.credentials == nil && a.controllerTestCancel == nil {
+			if (a.page == "" || a.page == "cloud") && !a.busy && a.code == "" && a.credentials == nil && a.controllerTestCancel == nil {
 				dashboardCard(c, func() {
 					dashboardHeading(c, a.tr("Welcome to XStreaming"), a.tr("Sign in to connect your console and discover cloud games."))
 					if ui.PrimaryButton(c.Key("signin"), a.tr("Sign in with Microsoft")).Clicked() {
@@ -366,11 +369,20 @@ func (a *app) dashboardSettings(c *ui.Context) {
 }
 
 func (a *app) dashboardCloud(c *ui.Context) {
+	if a.credentials == nil {
+		return
+	}
 	dashboardHeading(c, a.tr("Cloud games"), a.tr("Find your next game."))
 	dashboardCard(c, func() {
-		if ui.TextInput(c.Key("search"), &a.filter).Placeholder(a.tr("Search games")).Label(a.tr("Search games")).Width(320).Changed() {
-			a.cloudPage = 0
-		}
+		ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
+			if ui.TextInput(c.Key("search"), &a.filter).Placeholder(a.tr("Search games")).Label(a.tr("Search games")).Grow(1).Changed() {
+				a.cloudPage = 0
+			}
+			if a.filter != "" && ui.Button(c.Key("clear-search"), a.tr("Clear search")).Clicked() {
+				a.filter = ""
+				a.cloudPage = 0
+			}
+		})
 		if a.credentials != nil && a.accountCtx != nil && !a.busy && a.streamCancel == nil {
 			if ui.Button(c.Key("reload-cloud"), a.tr("Reload cloud catalog")).Width(180).Clicked() {
 				a.startCloudLoad(a.accountCtx, a.credentials, a.prefs)

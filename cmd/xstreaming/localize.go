@@ -3,6 +3,7 @@ package main
 import "strings"
 
 var chinese = map[string]string{
+	"Clear search": "清除搜索",
 	"Streaming control connection closed; please retry.": "串流控制连接已断开，请重试。",
 	"Streaming session": "串流中", "Connecting your stream": "正在连接串流",
 	"YOUR PLAY, ANYWHERE": "随时随地，畅玩游戏", "Welcome to XStreaming": "欢迎使用 XStreaming", "Sign in to connect your console and discover cloud games.": "登录后连接主机，探索云游戏。",

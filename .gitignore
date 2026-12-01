@@ -1,0 +1,7 @@
+# Go build and test outputs
+/xstreaming
+/xstreaming.exe
+*.test
+*.out
+coverage.txt
+.DS_Store
